@@ -1,0 +1,25 @@
+# Dependencies (recreated by npm install / pip install)
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Build output (recreated by npm run build / the CAD scripts)
+frontend/dist/
+hardware/cad/out/
+
+# Public datasets: large, download them from the source (see README)
+data/
+data-2/
+
+# Secrets and local settings
+.env
+*.env.local
+
+# Logs and editor files
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

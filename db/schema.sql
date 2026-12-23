@@ -1,0 +1,80 @@
+-- Smart ovitrap schema (plain PostgreSQL, no extensions).
+-- Spatial work (point in polygon, distances) is done in JavaScript with Turf.js,
+-- so the same schema runs on a local install and on the cloud VM.
+-- Applied by backend/seed.js, which drops and recreates every table.
+
+CREATE TABLE zones (
+  id            text PRIMARY KEY,
+  kind          text NOT NULL CHECK (kind IN ('zone', 'cell')),
+  name          text NOT NULL,
+  weight        real,
+  target_traps  integer,
+  geometry      jsonb NOT NULL            -- GeoJSON geometry (WGS84)
+);
+
+CREATE TABLE traps (
+  trap_id    text PRIMARY KEY,
+  name       text NOT NULL,
+  lat        double precision NOT NULL,
+  lon        double precision NOT NULL,
+  cell_id    text REFERENCES zones (id),
+  is_real    boolean NOT NULL DEFAULT false,
+  simulated  boolean NOT NULL DEFAULT true
+);
+
+CREATE TABLE readings (
+  id         bigserial PRIMARY KEY,
+  trap_id    text NOT NULL REFERENCES traps (trap_id),
+  ts         timestamptz NOT NULL,
+  air_c      real,
+  rh         real,
+  water_c    real,
+  rssi       integer,
+  simulated  boolean NOT NULL DEFAULT false
+);
+CREATE INDEX readings_trap_ts_idx ON readings (trap_id, ts DESC);
+
+CREATE TABLE egg_counts (
+  id            bigserial PRIMARY KEY,
+  trap_id       text NOT NULL REFERENCES traps (trap_id),
+  ts            timestamptz NOT NULL,
+  count         integer NOT NULL CHECK (count >= 0),
+  count_low     integer,
+  count_high    integer,
+  source        text NOT NULL CHECK (source IN ('seed', 'auto', 'manual')),
+  needs_review  boolean NOT NULL DEFAULT false,
+  image_path    text,
+  note          text,
+  simulated     boolean NOT NULL DEFAULT false
+);
+CREATE INDEX egg_counts_trap_ts_idx ON egg_counts (trap_id, ts DESC);
+
+CREATE TABLE alerts (
+  id          bigserial PRIMARY KEY,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  kind        text NOT NULL CHECK (kind IN ('trap', 'cell', 'offline', 'clear')),
+  trap_id     text REFERENCES traps (trap_id),
+  cell_id     text REFERENCES zones (id),
+  level       integer,
+  message     text NOT NULL,
+  sent_at     timestamptz
+);
+
+CREATE TABLE telegram_users (
+  chat_id     bigint PRIMARY KEY,
+  name        text,
+  area_id     text REFERENCES zones (id),   -- null means every area
+  active      boolean NOT NULL DEFAULT true,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE suggestions (
+  id        bigserial PRIMARY KEY,
+  kind      text NOT NULL CHECK (kind IN ('add', 'remove')),
+  trap_id   text REFERENCES traps (trap_id),
+  cell_id   text REFERENCES zones (id),
+  lat       double precision NOT NULL,
+  lon       double precision NOT NULL,
+  reason    text NOT NULL,
+  status    text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'accepted', 'dismissed'))
+);

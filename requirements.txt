@@ -1,0 +1,8 @@
+# Python tools for the egg counter (ml/) and the Gelugor design script (sim/).
+# The dashboard and backend do not need Python.
+numpy
+pandas
+opencv-python-headless
+shapely
+matplotlib
+pillow

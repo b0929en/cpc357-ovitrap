@@ -1,0 +1,70 @@
+{
+ "budget_n": 20,
+ "existing_traps": 14,
+ "coverage_200m_before": 0.341,
+ "coverage_200m_after": 0.53,
+ "add": [
+  {
+   "cell": "G23",
+   "lat": 5.379626,
+   "lon": 100.307717,
+   "reason": "G23 has 1 trap(s), target is 3 (weight 4.7); site is 193 m from the nearest existing trap"
+  },
+  {
+   "cell": "G23",
+   "lat": 5.378903,
+   "lon": 100.306634,
+   "reason": "G23 has 1 trap(s), target is 3 (weight 4.7); site is 142 m from the nearest existing trap"
+  },
+  {
+   "cell": "G02",
+   "lat": 5.354405,
+   "lon": 100.305552,
+   "reason": "G02 has 0 trap(s), target is 1 (weight 1.0); site is 557 m from the nearest existing trap"
+  },
+  {
+   "cell": "G07",
+   "lat": 5.360092,
+   "lon": 100.301341,
+   "reason": "G07 has 0 trap(s), target is 1 (weight 1.1); site is 384 m from the nearest existing trap"
+  },
+  {
+   "cell": "G08",
+   "lat": 5.360815,
+   "lon": 100.305552,
+   "reason": "G08 has 0 trap(s), target is 1 (weight 1.1); site is 482 m from the nearest existing trap"
+  },
+  {
+   "cell": "G12",
+   "lat": 5.364795,
+   "lon": 100.305552,
+   "reason": "G12 has 0 trap(s), target is 1 (weight 1.1); site is 400 m from the nearest existing trap"
+  },
+  {
+   "cell": "G13",
+   "lat": 5.366603,
+   "lon": 100.309161,
+   "reason": "G13 has 0 trap(s), target is 1 (weight 1.1); site is 468 m from the nearest existing trap"
+  },
+  {
+   "cell": "G16",
+   "lat": 5.370221,
+   "lon": 100.3088,
+   "reason": "G16 has 0 trap(s), target is 1 (weight 1.1); site is 432 m from the nearest existing trap"
+  }
+ ],
+ "remove": [
+  {
+   "trap": "T13",
+   "cell": "G04",
+   "nearest_trap_m": 138,
+   "reason": "G04 has 1 traps, target is 0; level 0 and 138 m from its nearest neighbour"
+  },
+  {
+   "trap": "T05",
+   "cell": "G20",
+   "nearest_trap_m": 138,
+   "reason": "G20 has 2 traps, target is 1; level 0 and 138 m from its nearest neighbour"
+  }
+ ]
+}

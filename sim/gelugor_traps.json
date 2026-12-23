@@ -1,0 +1,142 @@
+[
+ {
+  "trap_id": "T01",
+  "name": "Gelugor T01",
+  "lat": 5.380691,
+  "lon": 100.306334,
+  "cell": "G23",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 3
+ },
+ {
+  "trap_id": "T02",
+  "name": "Gelugor T02",
+  "lat": 5.375829,
+  "lon": 100.307305,
+  "cell": "G21",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 2
+ },
+ {
+  "trap_id": "T03",
+  "name": "Gelugor T03",
+  "lat": 5.38052,
+  "lon": 100.304239,
+  "cell": "G22",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 2
+ },
+ {
+  "trap_id": "T04",
+  "name": "Gelugor T04",
+  "lat": 5.377586,
+  "lon": 100.307443,
+  "cell": "G21",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 1
+ },
+ {
+  "trap_id": "T05",
+  "name": "Gelugor T05",
+  "lat": 5.376215,
+  "lon": 100.304257,
+  "cell": "G20",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 0
+ },
+ {
+  "trap_id": "T06",
+  "name": "Gelugor T06",
+  "lat": 5.37742,
+  "lon": 100.303947,
+  "cell": "G20",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 0
+ },
+ {
+  "trap_id": "T07",
+  "name": "Gelugor T07",
+  "lat": 5.378205,
+  "lon": 100.305557,
+  "cell": "G22",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 1
+ },
+ {
+  "trap_id": "T08",
+  "name": "Gelugor T08",
+  "lat": 5.37408,
+  "lon": 100.306641,
+  "cell": "G19",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 0
+ },
+ {
+  "trap_id": "T09",
+  "name": "Gelugor T09",
+  "lat": 5.374698,
+  "lon": 100.306778,
+  "cell": "G21",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 0
+ },
+ {
+  "trap_id": "T10",
+  "name": "Gelugor T10",
+  "lat": 5.368407,
+  "lon": 100.305343,
+  "cell": "G15",
+  "real": true,
+  "simulated": false,
+  "seed_risk_level": 1
+ },
+ {
+  "trap_id": "T11",
+  "name": "Gelugor T11",
+  "lat": 5.363476,
+  "lon": 100.302106,
+  "cell": "G11",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 1
+ },
+ {
+  "trap_id": "T12",
+  "name": "Gelugor T12",
+  "lat": 5.370858,
+  "lon": 100.301439,
+  "cell": "G17",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 0
+ },
+ {
+  "trap_id": "T13",
+  "name": "Gelugor T13",
+  "lat": 5.356506,
+  "lon": 100.301203,
+  "cell": "G04",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 0
+ },
+ {
+  "trap_id": "T14",
+  "name": "Gelugor T14",
+  "lat": 5.355399,
+  "lon": 100.300626,
+  "cell": "G01",
+  "real": false,
+  "simulated": true,
+  "seed_risk_level": 0
+ }
+]

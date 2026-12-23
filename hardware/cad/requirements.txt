@@ -1,0 +1,5 @@
+# CAD scripts (ovitrap_cad.py, render.py, export_dxf.py, export_dxf3d.py).
+# CadQuery needs Python 3.13 or older (it had no wheels for 3.15 when this was written). About 1.4 GB installed.
+cadquery
+matplotlib
+ezdxf
