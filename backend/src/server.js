@@ -3,6 +3,9 @@ const express = require('express');
 const cfg = require('./config');
 const { query, pool } = require('./db');
 const risk = require('./risk');
+const { loadChecks, buildHistory, offlineAfterMs } = require('./state');
+const alerts = require('./alerts');
+const bot = require('./bot');
 
 const app = express();
 app.use(express.json({ limit: '100kb' }));
@@ -14,50 +17,6 @@ const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
   console.error(e);
   res.status(500).json({ error: 'Server error' });
 });
-
-const offlineAfterMs = cfg.reportIntervalMin * cfg.offlineAfterReports * 60e3;
-
-async function loadChecks(trapId = null, days = 60) {
-  const r = await query(
-    `SELECT trap_id, ts, count, source FROM egg_counts
-      WHERE ts > now() - ($1 || ' days')::interval AND ($2::text IS NULL OR trap_id = $2)
-      ORDER BY trap_id, ts`, [String(days), trapId]);
-  const by = {};
-  for (const row of r.rows) (by[row.trap_id] = by[row.trap_id] || []).push({ ts: row.ts.toISOString(), count: row.count, source: row.source });
-  return by;
-}
-
-// Calendar day in Malaysia time (UTC+8), as YYYY-MM-DD
-const myDay = (d) => new Date(new Date(d).getTime() + 8 * 3600e3).toISOString().slice(0, 10);
-
-/**
- * Risk level of every trap at the end of each of the last `days` days, plus cell and zone status.
- * A trap's level on a day is its level at the latest egg check on or before that day.
- */
-function buildHistory(checksAll, trapRows, cellIds, days, now) {
-  const dayList = [];
-  for (let i = days - 1; i >= 0; i--) dayList.push(myDay(now.getTime() - i * 864e5));
-  const traps = {};
-  const eggs = {};
-  for (const t of trapRows) {
-    const hist = risk.levelHistory(checksAll[t.trap_id] || [], now);
-    traps[t.trap_id] = [];
-    eggs[t.trap_id] = [];
-    let j = -1;
-    for (const d of dayList) {
-      while (j + 1 < hist.length && myDay(hist[j + 1].ts) <= d) j++;
-      traps[t.trap_id].push(j >= 0 ? hist[j].level : null);
-      eggs[t.trap_id].push(j >= 0 ? hist[j].count : null);
-    }
-  }
-  const cells = {};
-  for (const id of cellIds) {
-    const members = trapRows.filter((t) => t.cell_id === id).map((t) => t.trap_id);
-    cells[id] = dayList.map((_, k) => risk.groupStatus(members.map((m) => traps[m][k])).status);
-  }
-  const zone = dayList.map((_, k) => risk.groupStatus(trapRows.map((t) => traps[t.trap_id][k])).status);
-  return { days: dayList, traps, eggs, cells, zone };
-}
 
 app.get('/api/health', wrap(async (req, res) => {
   await query('SELECT 1');
@@ -240,14 +199,30 @@ app.post('/api/traps/:id/egg-counts', wrap(async (req, res) => {
   const r = await query(
     `INSERT INTO egg_counts (trap_id, ts, count, source, note, simulated) VALUES ($1, now(), $2, 'manual', $3, false) RETURNING id, ts`,
     [req.params.id, count, note || null]);
-  res.status(201).json({ id: r.rows[0].id, ts: r.rows[0].ts });
+  // Check the alert rules straight away. A failure here must not lose the saved count.
+  let newAlerts = [];
+  try { newAlerts = await alerts.evaluate(); } catch (e) { console.error('Alert check failed:', e.message); }
+  res.status(201).json({ id: r.rows[0].id, ts: r.rows[0].ts, alerts: newAlerts.map((a) => ({ kind: a.kind, message: a.message })) });
+}));
+
+// Run the alert rules now (for testing and the demo)
+app.post('/api/alerts/check', wrap(async (req, res) => {
+  const created = await alerts.evaluate();
+  res.json({ created: created.length, alerts: created.map((a) => ({ kind: a.kind, trap_id: a.trap_id, cell_id: a.cell_id, message: a.message })) });
 }));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 if (require.main === module) {
-  const server = app.listen(cfg.port, '127.0.0.1', () => console.log(`Ovitrap dashboard: http://localhost:${cfg.port}`));
-  process.on('SIGINT', () => { server.close(); pool.end().then(() => process.exit(0)); });
+  const server = app.listen(cfg.port, '127.0.0.1', async () => {
+    console.log(`Ovitrap dashboard: http://localhost:${cfg.port}`);
+    await bot.start();
+    // The first check records the current state without alerting, then checks run on a timer.
+    const check = () => alerts.evaluate().catch((e) => console.error('Alert check failed:', e.message));
+    check();
+    setInterval(check, cfg.alerts.checkEveryMin * 60e3);
+  });
+  process.on('SIGINT', () => { bot.stop(); server.close(); pool.end().then(() => process.exit(0)); });
 }
 
 module.exports = app;

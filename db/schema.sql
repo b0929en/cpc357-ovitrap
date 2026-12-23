@@ -49,15 +49,33 @@ CREATE TABLE egg_counts (
 );
 CREATE INDEX egg_counts_trap_ts_idx ON egg_counts (trap_id, ts DESC);
 
+-- kind: what happened. topic: which rule it belongs to, so a 'clear' can be matched to what it clears.
 CREATE TABLE alerts (
   id          bigserial PRIMARY KEY,
   created_at  timestamptz NOT NULL DEFAULT now(),
   kind        text NOT NULL CHECK (kind IN ('trap', 'cell', 'offline', 'clear')),
+  topic       text NOT NULL CHECK (topic IN ('level', 'online', 'cell')),
   trap_id     text REFERENCES traps (trap_id),
   cell_id     text REFERENCES zones (id),
   level       integer,
   message     text NOT NULL,
+  recipients  integer NOT NULL DEFAULT 0,
   sent_at     timestamptz
+);
+CREATE INDEX alerts_created_idx ON alerts (created_at DESC);
+
+-- Last known state, so alerts fire on changes only. A missing row means "not seen yet": it is
+-- recorded without an alert, so starting the server does not send a burst of messages.
+CREATE TABLE trap_state (
+  trap_id     text PRIMARY KEY REFERENCES traps (trap_id),
+  level       integer,
+  online      boolean NOT NULL,
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE cell_state (
+  cell_id     text PRIMARY KEY REFERENCES zones (id),
+  status      text NOT NULL,
+  updated_at  timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE telegram_users (

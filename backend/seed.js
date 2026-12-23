@@ -25,7 +25,11 @@ async function main() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query(`DROP TABLE IF EXISTS suggestions, telegram_users, alerts, egg_counts, readings, traps, zones CASCADE`);
+    // Telegram registrations are kept across reseeds, so the team does not have to /start again.
+    const keptUsers = await client.query(`SELECT to_regclass('telegram_users') IS NOT NULL AS exists`);
+    const users = keptUsers.rows[0].exists
+      ? (await client.query(`SELECT chat_id, name, active, created_at FROM telegram_users`)).rows : [];
+    await client.query(`DROP TABLE IF EXISTS cell_state, trap_state, suggestions, telegram_users, alerts, egg_counts, readings, traps, zones CASCADE`);
     await client.query(fs.readFileSync(path.join(ROOT, 'db', 'schema.sql'), 'utf8'));
 
     // Zones: Gelugor boundary (OpenStreetMap) and its cells
@@ -111,9 +115,16 @@ async function main() {
         [r.trap, r.cell, t.lat, t.lon, r.reason]);
     }
 
+    // Restore Telegram registrations. Areas are reset to "all of Gelugor", because cell IDs may change.
+    for (const u of users) {
+      await client.query(`INSERT INTO telegram_users (chat_id, name, area_id, active, created_at) VALUES ($1,$2,NULL,$3,$4)`,
+        [u.chat_id, u.name, u.active, u.created_at]);
+    }
+
     await client.query('COMMIT');
     console.log(`Seeded ${traps.length} traps, ${cells.length} cells, ${total} readings, ${eggRows} egg checks, ` +
-      `${sug.add.length + sug.remove.length} suggestions. Offline demo trap: ${OFFLINE_TRAP}.`);
+      `${sug.add.length + sug.remove.length} suggestions. Offline demo trap: ${OFFLINE_TRAP}. ` +
+      `Kept ${users.length} Telegram registration(s).`);
   } catch (e) {
     await client.query('ROLLBACK');
     throw e;

@@ -104,6 +104,22 @@ size. Download them into these folders:
 
 Then `python ml/egg_counter.py evaluate`. The CAD scripts have their own `hardware/cad/requirements.txt`.
 
+## Telegram alerts
+
+1. Copy `backend/.env.example` to `backend/.env` and fill in `TELEGRAM_BOT_TOKEN` and `TELEGRAM_JOIN_CODE`.
+   Get the token and code from the team privately (never through Git or a group chat), or create your own test
+   bot with @BotFather.
+2. Start the backend. The log shows `Telegram: @<bot> is sending alerts and reading commands.`
+3. In Telegram, open the bot and send `/start <join code>`, then choose an area.
+4. Test: enter 60 eggs for T10 on the dashboard. A message arrives within a few seconds.
+
+Only one running copy can read bot messages for a token. Set `TELEGRAM_POLLING=false` on every other computer
+that uses the same token. Without a token, alerts are still saved and shown in the dashboard's Alerts tab.
+
+Some company and campus networks block Telegram or inspect HTTPS. If the log shows a certificate error such as
+`UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, start the backend with `node --use-system-ca src/server.js` so Node trusts
+the Windows certificate store. If Telegram is blocked outright, run the backend on another network or device.
+
 ## Common problems
 
 | Problem | Fix |
